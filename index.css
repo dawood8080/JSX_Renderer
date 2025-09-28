@@ -1,4 +1,4 @@
-* {
+/* * {
   box-sizing: border-box;
   margin: 0;
 }
@@ -20,4 +20,4 @@
   flex-direction: column;
   gap: 10px;
   max-width: 350px;
-}
+} */

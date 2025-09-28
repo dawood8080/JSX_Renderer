@@ -1,44 +1,80 @@
+/** @jsx h */
+
 // <div className="potato" id="hakuna"> Hakuna Matata </div>
+const exampleJSX = h(
+  "div",
+  { className: "potato", id: "hakuna" },
+  "Hakuna Matata"
+);
 
 /**
- * this function returns true if the jsx is valid and false if otherwise
- * @param {string} jsx jsx we want to validate
+ * Simple h() function (JSX pragma) - creates virtual DOM elements
+ * @param {string} tag - HTML tag name
+ * @param {object} props - Element properties/attributes
+ * @param {...any} args - Child elements
  */
-function checkIsValidJSX(jsx = '') {
-  const isFirstTagHasAnElement = jsx[0] === '<' && jsx[1] !== ' ';
-  jsx.c
+function h(tag, props, ...args) {
+  const children = args.length ? [].concat(...args) : null;
+  return {
+    tag,
+    props: props || {},
+    children,
+  };
 }
 
-function convertJSX(jsx = '') {
-  debugger;
-  const trimmedJSX = jsx.trim();
-  const jsxAttributes = {};
-
-  const tagName = trimmedJSX.slice(1, trimmedJSX.indexOf(' '));
-  // const firstOpenTag = trimmedJSX.indexOf('<');
-  console.log('🚀 ~ convertJSX ~ tagName:', tagName);
-  const openTag = trimmedJSX.slice(0, trimmedJSX.indexOf('>'));
-  const splittedJSX = openTag.split(' ');
-
-  splittedJSX.forEach((value, index) => {
-    if (index === 0) {
-      return;
-    };
-
-    let [attributeKey, attributeValue] = value.split('=');
-
-    jsxAttributes[attributeKey] = attributeValue.replaceAll('"', '');
-  })
-
-  console.log('jsxAttributes: ', jsxAttributes)
+/**
+ * a "partial" that does a filtered loop - no template BS, just functional programming:
+ * @param {*} items items to loop through
+ * @returns a list of items
+ */
+function renderListOfItems(items) {
+  return items.map((p) => h("li", null, p));
 }
 
-function handleSubmit(event) {
-  event.preventDefault();
+/**
+ * renders the jsx
+ * @param {*} jsx jsx to render
+ * @returns the rendered jsx
+ */
+function render(jsx) {
+  if (typeof jsx === "string") {
+    return document.createTextNode(jsx);
+  }
 
-  const jsx = document.getElementById("jsx").value;
-  console.log(jsx);
-  convertJSX(jsx);
-  // const contentContainer = document.getElementById("content-container");
-  // contentContainer.innerHTML = jsx;
+  const element = document.createElement(jsx.tag);
+
+  Object.entries(jsx.props).forEach(([key, value]) => {
+    element.setAttribute(key, value);
+  });
+
+  jsx.children.forEach((child) => {
+    element.appendChild(render(child));
+  });
+
+  return element;
 }
+
+const ITEMS = "hello there people".split(" ");
+
+let vDOM = h(
+  "div",
+  { id: "foo" },
+  h("p", null, "simple JSX DOM renderer for a list of items"),
+  h("ul", null, renderListOfItems(ITEMS))
+);
+
+// render() converts our "virtual DOM" (see below) to a real DOM tree:
+let dom = render(vDOM);
+
+// append the new nodes somewhere:
+document.body.appendChild(dom);
+
+// Remember that "virtual DOM"? It's just JSON - each "VNode" is an object with 3 properties.
+let json = JSON.stringify(vDOM, null, "  ");
+
+// The whole process (JSX -> VDOM -> DOM) in one step:
+document.body.appendChild(
+  render(
+    h("pre", null, JSON.stringify(vDOM, null, "  "))
+  )
+);
